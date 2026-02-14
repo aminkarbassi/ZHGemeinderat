@@ -1,13 +1,13 @@
-"""ChromaDB indexer with OpenAI embeddings for Zurich Gemeinderat RAG."""
+"""ChromaDB indexer with multilingual-e5-small embeddings for Zurich Gemeinderat RAG."""
 
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
 
 import chromadb
-from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
+from chromadb.errors import NotFoundError
+from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
 
 from src.config import DATA_DIR
 
@@ -15,19 +15,13 @@ logger = logging.getLogger(__name__)
 
 CHROMA_DIR = DATA_DIR / "chroma_db"
 COLLECTION_NAME = "gemeinderat_zurich"
+EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 
 
-def get_embedding_function() -> OpenAIEmbeddingFunction:
-    """Create OpenAI embedding function for ChromaDB."""
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if not api_key:
-        raise ValueError(
-            "OPENAI_API_KEY environment variable is required. "
-            "Set it with: export OPENAI_API_KEY='sk-...'"
-        )
-    return OpenAIEmbeddingFunction(
-        api_key=api_key,
-        model_name="text-embedding-3-small",
+def get_embedding_function() -> SentenceTransformerEmbeddingFunction:
+    """Create multilingual-e5-small embedding function for ChromaDB."""
+    return SentenceTransformerEmbeddingFunction(
+        model_name=EMBEDDING_MODEL,
     )
 
 
@@ -35,7 +29,7 @@ def get_collection(
     chroma_dir: Path = CHROMA_DIR,
     collection_name: str = COLLECTION_NAME,
 ) -> chromadb.Collection:
-    """Get or create a ChromaDB collection with OpenAI embeddings."""
+    """Get or create a ChromaDB collection with multilingual-e5-small embeddings."""
     client = chromadb.PersistentClient(path=str(chroma_dir))
     embedding_fn = get_embedding_function()
 
@@ -60,7 +54,7 @@ def index_chunks(
         chunks: List of chunk dicts with 'id', 'text', and 'metadata' keys
         chroma_dir: Path to ChromaDB storage directory
         collection_name: Name of the ChromaDB collection
-        batch_size: Number of chunks to embed per API call
+        batch_size: Number of chunks to embed per batch
         reset: If True, delete existing collection first
 
     Returns:
@@ -73,7 +67,7 @@ def index_chunks(
         try:
             client.delete_collection(collection_name)
             logger.info("Deleted existing collection '%s'", collection_name)
-        except ValueError:
+        except (ValueError, NotFoundError):
             pass
 
     collection = client.get_or_create_collection(

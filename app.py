@@ -17,7 +17,27 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("🏛️ Gemeinderat Zürich — Parlamentssuche")
+# Zurich coat of arms (blue and white diagonal split)
+st.markdown(
+    """
+    <div style="text-align: center; margin-bottom: 0.5rem;">
+        <svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="8" fill="#fff" stroke="#ccc" stroke-width="1"/>
+            <clipPath id="shield">
+                <path d="M10,10 H90 V70 Q90,90 50,95 Q10,90 10,70 Z"/>
+            </clipPath>
+            <g clip-path="url(#shield)">
+                <rect x="10" y="10" width="80" height="85" fill="#ffffff"/>
+                <polygon points="10,10 90,10 10,95" fill="#0053A1"/>
+            </g>
+            <path d="M10,10 H90 V70 Q90,90 50,95 Q10,90 10,70 Z" fill="none" stroke="#0053A1" stroke-width="2.5"/>
+        </svg>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.title("Gemeinderat Zürich — Parlamentssuche")
 st.markdown(
     "Durchsuchen Sie Geschäfte und Abstimmungen des Gemeinderats der Stadt Zürich "
     "seit Mai 2022 mit KI-gestützter Suche."
@@ -107,7 +127,7 @@ if question:
                 and c["metadata"].get("has_individual_votes") == True  # noqa: E712
             ]
             if vote_chunks:
-                with st.expander("📊 Abstimmungsdetails anzeigen", expanded=False):
+                with st.expander("Abstimmungsdetails anzeigen", expanded=False):
                     for chunk in vote_chunks:
                         meta = chunk["metadata"]
                         st.markdown(
@@ -122,7 +142,7 @@ if question:
                         st.divider()
 
             # Raw chunks (expandable)
-            with st.expander("🔍 Alle Quellen anzeigen", expanded=False):
+            with st.expander("Alle Quellen anzeigen", expanded=False):
                 for i, chunk in enumerate(result["chunks"]):
                     meta = chunk["metadata"]
                     st.markdown(
@@ -143,5 +163,5 @@ st.divider()
 st.caption(
     "Datenquelle: PARIS API des Gemeinderats der Stadt Zürich | "
     "Daten seit 4. Mai 2022 | "
-    "Powered by OpenAI & ChromaDB"
+    "Embeddings: multilingual-e5-small | LLM: OpenAI"
 )
